@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo Visual — Artesanías Florales</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FAF6F0;--beige:#F0E8DC;--tan:#D9C9B4;
+  --terrac:#B85C38;--terrac2:#8C3D22;--terrac-light:#FEF3ED;
+  --ink:#2A1F1A;--muted:#7A6A5E;--border:#D4C4B0;--white:#fff;
+  --good:#2E6B40;--good-bg:#EDF7F0;
+  --warn-bg:#FFF8E7;--warn:#7A5200;
+  --bad:#8C1A1A;--bad-bg:#FEF0F0;
+  --sage:#7A9E7E;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+
+/* HEADER */
+header{background:var(--ink);padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.hdr-left{}
+.hdr-tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--terrac);display:block;margin-bottom:.3rem}
+header h1{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:400;color:var(--white);line-height:1.1}
+header h1 em{font-style:italic;color:var(--tan)}
+.hdr-stats{display:flex;gap:1.5rem}
+.hstat{text-align:center}
+.hstat-n{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;color:var(--white)}
+.hstat-l{font-size:10px;color:var(--tan);text-transform:uppercase;letter-spacing:.1em}
+
+/* TOOLBAR */
+.toolbar{background:var(--white);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:50}
+.search-wrap{flex:1;min-width:180px;position:relative}
+.search-wrap input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--border);border-radius:6px;background:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);outline:none}
+.search-wrap input:focus{border-color:var(--terrac)}
+.search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}
+select.filt{padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);outline:none;cursor:pointer}
+select.filt:focus{border-color:var(--terrac)}
+.btn-add{display:flex;align-items:center;gap:6px;padding:8px 16px;background:var(--terrac);color:var(--white);border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .2s}
+.btn-add:hover{background:var(--terrac2)}
+.view-toggle{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.vt-btn{padding:7px 10px;border:none;background:transparent;cursor:pointer;font-size:14px;color:var(--muted);transition:all .2s}
+.vt-btn.active{background:var(--beige);color:var(--ink)}
+
+/* MAIN */
+main{padding:1.5rem;max-width:1200px;margin:0 auto}
+
+/* GRID VIEW */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.prod-card{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:transform .15s,box-shadow .15s;cursor:pointer}
+.prod-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(42,31,26,.1)}
+.card-img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--beige);display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:var(--tan)}
+.card-img img{width:100%;height:100%;object-fit:cover}
+.card-body{padding:.9rem 1rem}
+.card-id{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.card-name{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:600;color:var(--ink);margin-bottom:4px;line-height:1.2}
+.card-cat{font-size:11px;color:var(--muted);margin-bottom:8px}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.card-price{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:600;color:var(--terrac2)}
+.status-badge{font-size:10px;padding:3px 8px;border-radius:99px;font-weight:500}
+.s-disponible{background:var(--good-bg);color:var(--good)}
+.s-reservado{background:var(--warn-bg);color:var(--warn)}
+.s-vendido{background:var(--bad-bg);color:var(--bad)}
+.card-actions{display:flex;gap:6px;margin-top:.6rem}
+.act-btn{flex:1;padding:5px;border:1px solid var(--border);border-radius:4px;background:transparent;font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;color:var(--muted);transition:all .15s}
+.act-btn:hover{background:var(--beige);color:var(--ink)}
+.act-btn.del:hover{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+
+/* LIST VIEW */
+.list-view{display:none}
+.list-view.active{display:block}
+.grid-view.active{display:grid}
+.grid-view{display:none}
+.list-table{width:100%;border-collapse:collapse;background:var(--white);border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.list-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--border);font-weight:500;background:var(--beige)}
+.list-table td{padding:10px 14px;border-bottom:1px solid var(--beige);font-size:13px;vertical-align:middle}
+.list-table tr:last-child td{border-bottom:none}
+.list-table tr:hover td{background:var(--cream)}
+.list-thumb{width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--beige);display:flex;align-items:center;justify-content:center;font-size:1.2rem;overflow:hidden}
+.list-thumb img{width:100%;height:100%;object-fit:cover}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-ico{font-size:3rem;margin-bottom:1rem;opacity:.4}
+.empty h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--ink);margin-bottom:.5rem}
+.empty p{font-size:13px;line-height:1.6}
+
+/* MODAL OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(42,31,26,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:14px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--white);z-index:1}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600}
+.close-btn{background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);line-height:1;padding:4px}
+.close-btn:hover{color:var(--ink)}
+.modal-body{padding:1.25rem 1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--white)}
+
+/* FORM */
+.fgroup{margin-bottom:1rem}
+.fgroup label{display:block;font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.fgroup input,.fgroup select,.fgroup textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);outline:none;transition:border-color .15s}
+.fgroup input:focus,.fgroup select:focus,.fgroup textarea:focus{border-color:var(--terrac)}
+.fgroup textarea{resize:vertical;min-height:70px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* IMAGE UPLOAD */
+.img-upload{border:2px dashed var(--border);border-radius:8px;padding:1.5rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--cream);position:relative}
+.img-upload:hover{border-color:var(--terrac);background:var(--terrac-light)}
+.img-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.img-preview{width:100%;height:160px;object-fit:contain;border-radius:6px;margin-bottom:.5rem}
+.img-upload-ico{font-size:2rem;margin-bottom:.5rem;opacity:.4}
+.img-upload-txt{font-size:12px;color:var(--muted)}
+
+/* BUTTONS */
+.btn{padding:9px 20px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid transparent}
+.btn-primary{background:var(--terrac);color:var(--white);border-color:var(--terrac)}
+.btn-primary:hover{background:var(--terrac2)}
+.btn-secondary{background:transparent;color:var(--muted);border-color:var(--border)}
+.btn-secondary:hover{background:var(--beige);color:var(--ink)}
+.btn-danger{background:var(--bad-bg);color:var(--bad);border-color:#F5ADAD}
+.btn-danger:hover{background:#F7C1C1}
+
+/* DETAIL MODAL */
+.detail-img{width:100%;max-height:280px;object-fit:contain;border-radius:8px;background:var(--beige);margin-bottom:1rem}
+.detail-img-placeholder{width:100%;height:200px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:var(--beige);border-radius:8px;margin-bottom:1rem}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.detail-item{background:var(--cream);border-radius:6px;padding:10px 12px}
+.detail-item label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:3px}
+.detail-item span{font-size:14px;font-weight:500;color:var(--ink)}
+.detail-price{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;color:var(--terrac2)}
+
+/* NO RESULTS */
+.no-results{text-align:center;padding:3rem;color:var(--muted);font-size:14px}
+
+@media(max-width:600px){
+  .hdr-stats{gap:.75rem}
+  .toolbar{padding:.6rem 1rem}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .frow2{grid-template-columns:1fr}
+  main{padding:1rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <span class="hdr-tag">Catálogo personal · Artesanías Florales</span>
+    <h1>Mi <em>Catálogo</em> de Productos</h1>
+  </div>
+  <div class="hdr-stats">
+    <div class="hstat"><div class="hstat-n" id="stat-total">0</div><div class="hstat-l">Total piezas</div></div>
+    <div class="hstat"><div class="hstat-n" id="stat-disp" style="color:#9FE1CB">0</div><div class="hstat-l">Disponibles</div></div>
+    <div class="hstat"><div class="hstat-n" id="stat-res" style="color:#FAC775">0</div><div class="hstat-l">Reservadas</div></div>
+    <div class="hstat"><div class="hstat-n" id="stat-vend" style="color:#F09595">0</div><div class="hstat-l">Vendidas</div></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-ico">🔍</span>
+    <input type="text" id="search" placeholder="Buscar por nombre, ID, categoría..." oninput="renderCatalog()">
+  </div>
+  <select class="filt" id="filt-cat" onchange="renderCatalog()">
+    <option value="">Todas las categorías</option>
+    <option>Ataúdes de Resina</option>
+    <option>Separadores de Resina</option>
+    <option>Marcos con Resina</option>
+    <option>Marcos con Barniz</option>
+    <option>Dijes Florales</option>
+  </select>
+  <select class="filt" id="filt-status" onchange="renderCatalog()">
+    <option value="">Todos los estados</option>
+    <option>Disponible</option>
+    <option>Reservado</option>
+    <option>Vendido</option>
+  </select>
+  <div class="view-toggle">
+    <button class="vt-btn active" id="vt-grid" onclick="setView('grid')" title="Vista cuadrícula">⊞</button>
+    <button class="vt-btn" id="vt-list" onclick="setView('list')" title="Vista lista">☰</button>
+  </div>
+  <button class="btn-add" onclick="openForm()">+ Agregar producto</button>
+</div>
+
+<main>
+  <div class="grid grid-view active" id="grid-container"></div>
+  <div class="list-view" id="list-container"></div>
+</main>
+
+<!-- MODAL: FORMULARIO -->
+<div class="overlay" id="form-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="form-title">Agregar producto</span>
+      <button class="close-btn" onclick="closeForm()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f-id-edit">
+
+      <div class="fgroup">
+        <label>Foto del producto</label>
+        <div class="img-upload" id="img-upload-area">
+          <input type="file" id="f-img" accept="image/*" onchange="previewImg(this)">
+          <div id="img-preview-wrap">
+            <div class="img-upload-ico">📷</div>
+            <div class="img-upload-txt">Haz clic para seleccionar una foto<br><small>JPG, PNG, WEBP — se guarda en el navegador</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="frow2">
+        <div class="fgroup">
+          <label>Código / ID</label>
+          <input type="text" id="f-codigo" placeholder="Ej: ATD-001">
+        </div>
+        <div class="fgroup">
+          <label>Categoría</label>
+          <select id="f-cat">
+            <option>Ataúdes de Resina</option>
+            <option>Separadores de Resina</option>
+            <option>Marcos con Resina</option>
+            <option>Marcos con Barniz</option>
+            <option>Dijes Florales</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label>Nombre / variante</label>
+        <input type="text" id="f-nombre" placeholder="Ej: Ataúd mediano — rosas blancas">
+      </div>
+
+      <div class="frow2">
+        <div class="fgroup">
+          <label>Precio de venta ($MXN)</label>
+          <input type="number" id="f-precio" placeholder="0.00" min="0" step="0.50">
+        </div>
+        <div class="fgroup">
+          <label>Estado</label>
+          <select id="f-status">
+            <option>Disponible</option>
+            <option>Reservado</option>
+            <option>Vendido</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="frow2">
+        <div class="fgroup">
+          <label>Flores usadas</label>
+          <input type="text" id="f-flores" placeholder="Ej: rosa blanca, lavanda">
+        </div>
+        <div class="fgroup">
+          <label>Dimensiones</label>
+          <input type="text" id="f-dims" placeholder="Ej: 12.5 cm largo">
+        </div>
+      </div>
+
+      <div class="frow2">
+        <div class="fgroup">
+          <label>Color / acabado</label>
+          <input type="text" id="f-color" placeholder="Ej: negro con dorado">
+        </div>
+        <div class="fgroup">
+          <label>Cantidad en stock</label>
+          <input type="number" id="f-stock" placeholder="1" min="0" value="1">
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label>Notas</label>
+        <textarea id="f-notas" placeholder="Observaciones, materiales especiales, etc."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeForm()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Guardar producto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DETALLE -->
+<div class="overlay" id="detail-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="det-title">Detalle del producto</span>
+      <button class="close-btn" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="modal-body" id="det-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="det-del-btn">Eliminar</button>
+      <button class="btn btn-secondary" onclick="closeDetail()">Cerrar</button>
+      <button class="btn btn-primary" id="det-edit-btn">Editar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_KEY = 'artesanias_catalogo_v1';
+let products = [];
+let currentView = 'grid';
+let currentImgData = null;
+let editingId = null;
+let detailId = null;
+
+// ── STORAGE ──────────────────────────────────────────────────────────────────
+function load() {
+  try { products = JSON.parse(localStorage.getItem(DB_KEY)) || []; }
+  catch(e) { products = []; }
+}
+function save() {
+  localStorage.setItem(DB_KEY, JSON.stringify(products));
+}
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+
+// ── STATS ────────────────────────────────────────────────────────────────────
+function updateStats() {
+  const total = products.length;
+  const disp  = products.filter(p=>p.status==='Disponible').length;
+  const res   = products.filter(p=>p.status==='Reservado').length;
+  const vend  = products.filter(p=>p.status==='Vendido').length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-disp').textContent  = disp;
+  document.getElementById('stat-res').textContent   = res;
+  document.getElementById('stat-vend').textContent  = vend;
+}
+
+// ── FILTER ───────────────────────────────────────────────────────────────────
+function getFiltered() {
+  const q      = document.getElementById('search').value.toLowerCase().trim();
+  const cat    = document.getElementById('filt-cat').value;
+  const status = document.getElementById('filt-status').value;
+  return products.filter(p => {
+    const matchQ = !q || [p.nombre,p.codigo,p.categoria,p.flores,p.color,p.notas]
+      .join(' ').toLowerCase().includes(q);
+    const matchC = !cat    || p.categoria === cat;
+    const matchS = !status || p.status    === status;
+    return matchQ && matchC && matchS;
+  });
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function renderCatalog() {
+  updateStats();
+  const filtered = getFiltered();
+  renderGrid(filtered);
+  renderList(filtered);
+}
+
+function imgEl(p, cls, fallbackSize='2rem') {
+  if (p.img) return `<img src="${p.img}" class="${cls}" alt="${p.nombre}">`;
+  const cat = p.categoria || '';
+  const ico = cat.includes('Ataúd')?'⚰️':cat.includes('Separador')?'🌿':cat.includes('Marco')?'🖼️':cat.includes('Dije')?'💍':'🌸';
+  return `<div class="${cls}" style="display:flex;align-items:center;justify-content:center;font-size:${fallbackSize};background:var(--beige)">${ico}</div>`;
+}
+
+function badgeCls(s) {
+  return s==='Disponible'?'s-disponible':s==='Reservado'?'s-reservado':'s-vendido';
+}
+function fmtPrice(n) { return '$' + parseFloat(n||0).toLocaleString('es-MX',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+
+function renderGrid(list) {
+  const c = document.getElementById('grid-container');
+  if (!list.length) {
+    c.innerHTML = products.length
+      ? `<div class="no-results" style="grid-column:1/-1">Sin resultados para tu búsqueda 🔍</div>`
+      : emptyState();
+    return;
+  }
+  c.innerHTML = list.map(p => `
+    <div class="prod-card" onclick="openDetail('${p.id}')">
+      ${imgEl(p,'card-img')}
+      <div class="card-body">
+        <div class="card-id">${p.codigo||'Sin código'}</div>
+        <div class="card-name">${p.nombre||'Sin nombre'}</div>
+        <div class="card-cat">${p.categoria||''} ${p.dims?'· '+p.dims:''}</div>
+        <div class="card-footer">
+          <div class="card-price">${fmtPrice(p.precio)}</div>
+          <span class="status-badge ${badgeCls(p.status)}">${p.status}</span>
+        </div>
+        <div class="card-actions" onclick="event.stopPropagation()">
+          <button class="act-btn" onclick="openEdit('${p.id}')">✏️ Editar</button>
+          <button class="act-btn del" onclick="confirmDelete('${p.id}')">🗑️ Eliminar</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderList(list) {
+  const c = document.getElementById('list-container');
+  if (!list.length) { c.innerHTML = ''; return; }
+  c.innerHTML = `<table class="list-table">
+    <thead><tr>
+      <th></th><th>Código</th><th>Nombre</th><th>Categoría</th>
+      <th>Flores</th><th>Dimensiones</th><th>Color</th>
+      <th>Stock</th><th>Precio</th><th>Estado</th><th>Acciones</th>
+    </tr></thead>
+    <tbody>${list.map(p=>`<tr>
+      <td>${imgEl(p,'list-thumb','1.2rem')}</td>
+      <td style="font-weight:500;font-size:12px;color:var(--muted)">${p.codigo||'—'}</td>
+      <td style="font-weight:500">${p.nombre||'—'}</td>
+      <td style="font-size:12px;color:var(--muted)">${p.categoria||'—'}</td>
+      <td style="font-size:12px">${p.flores||'—'}</td>
+      <td style="font-size:12px">${p.dims||'—'}</td>
+      <td style="font-size:12px">${p.color||'—'}</td>
+      <td style="text-align:center">${p.stock||0}</td>
+      <td style="font-weight:500;font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--terrac2)">${fmtPrice(p.precio)}</td>
+      <td><span class="status-badge ${badgeCls(p.status)}">${p.status}</span></td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <button class="act-btn" style="padding:4px 8px" onclick="openEdit('${p.id}')">✏️</button>
+          <button class="act-btn del" style="padding:4px 8px" onclick="confirmDelete('${p.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function emptyState() {
+  return `<div class="empty" style="grid-column:1/-1">
+    <div class="empty-ico">🌸</div>
+    <h3>Tu catálogo está vacío</h3>
+    <p>Haz clic en <strong>"+ Agregar producto"</strong> para<br>registrar tu primera artesanía con foto.</p>
+  </div>`;
+}
+
+// ── VISTA ────────────────────────────────────────────────────────────────────
+function setView(v) {
+  currentView = v;
+  document.getElementById('grid-container').className = 'grid grid-view' + (v==='grid'?' active':'');
+  document.getElementById('list-container').className = 'list-view' + (v==='list'?' active':'');
+  document.getElementById('vt-grid').className = 'vt-btn' + (v==='grid'?' active':'');
+  document.getElementById('vt-list').className = 'vt-btn' + (v==='list'?' active':'');
+}
+
+// ── FORM ─────────────────────────────────────────────────────────────────────
+function openForm(prefill) {
+  editingId = null;
+  currentImgData = null;
+  document.getElementById('form-title').textContent = 'Agregar producto';
+  clearForm();
+  if (prefill) fillForm(prefill);
+  document.getElementById('form-overlay').classList.add('open');
+}
+
+function openEdit(id) {
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  editingId = id;
+  currentImgData = p.img || null;
+  document.getElementById('form-title').textContent = 'Editar producto';
+  fillForm(p);
+  if (p.img) showImgPreview(p.img);
+  document.getElementById('form-overlay').classList.add('open');
+  closeDetail();
+}
+
+function fillForm(p) {
+  document.getElementById('f-codigo').value  = p.codigo  || '';
+  document.getElementById('f-cat').value     = p.categoria || 'Ataúdes de Resina';
+  document.getElementById('f-nombre').value  = p.nombre  || '';
+  document.getElementById('f-precio').value  = p.precio  || '';
+  document.getElementById('f-status').value  = p.status  || 'Disponible';
+  document.getElementById('f-flores').value  = p.flores  || '';
+  document.getElementById('f-dims').value    = p.dims    || '';
+  document.getElementById('f-color').value   = p.color   || '';
+  document.getElementById('f-stock').value   = p.stock   || 1;
+  document.getElementById('f-notas').value   = p.notas   || '';
+}
+
+function clearForm() {
+  ['f-codigo','f-nombre','f-precio','f-flores','f-dims','f-color','f-notas'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-cat').value    = 'Ataúdes de Resina';
+  document.getElementById('f-status').value = 'Disponible';
+  document.getElementById('f-stock').value  = 1;
+  document.getElementById('img-preview-wrap').innerHTML = `
+    <div class="img-upload-ico">📷</div>
+    <div class="img-upload-txt">Haz clic para seleccionar una foto<br><small>JPG, PNG, WEBP — se guarda en el navegador</small></div>`;
+  document.getElementById('f-img').value = '';
+}
+
+function closeForm() {
+  document.getElementById('form-overlay').classList.remove('open');
+  editingId = null; currentImgData = null;
+}
+
+function saveProduct() {
+  const nombre = document.getElementById('f-nombre').value.trim();
+  const codigo = document.getElementById('f-codigo').value.trim();
+  if (!nombre) { alert('Por favor escribe el nombre del producto.'); return; }
+  if (!codigo) { alert('Por favor ingresa un código / ID.'); return; }
+
+  const data = {
+    id:        editingId || genId(),
+    codigo,
+    categoria: document.getElementById('f-cat').value,
+    nombre,
+    precio:    parseFloat(document.getElementById('f-precio').value) || 0,
+    status:    document.getElementById('f-status').value,
+    flores:    document.getElementById('f-flores').value.trim(),
+    dims:      document.getElementById('f-dims').value.trim(),
+    color:     document.getElementById('f-color').value.trim(),
+    stock:     parseInt(document.getElementById('f-stock').value) || 0,
+    notas:     document.getElementById('f-notas').value.trim(),
+    img:       currentImgData || null,
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (editingId) {
+    const idx = products.findIndex(p=>p.id===editingId);
+    if (idx>=0) products[idx] = data;
+  } else {
+    data.createdAt = data.updatedAt;
+    products.unshift(data);
+  }
+
+  save();
+  closeForm();
+  renderCatalog();
+}
+
+// ── IMAGEN ───────────────────────────────────────────────────────────────────
+function previewImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    currentImgData = e.target.result;
+    showImgPreview(currentImgData);
+  };
+  reader.readAsDataURL(file);
+}
+
+function showImgPreview(src) {
+  document.getElementById('img-preview-wrap').innerHTML =
+    `<img src="${src}" class="img-preview" alt="preview">
+     <div style="font-size:11px;color:var(--muted);margin-top:4px">Haz clic para cambiar la foto</div>`;
+}
+
+// ── DETALLE ───────────────────────────────────────────────────────────────────
+function openDetail(id) {
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  detailId = id;
+  document.getElementById('det-title').textContent = p.nombre || 'Detalle';
+
+  const imgHtml = p.img
+    ? `<img src="${p.img}" class="detail-img" alt="${p.nombre}">`
+    : `<div class="detail-img-placeholder">${p.categoria?.includes('Ataúd')?'⚰️':p.categoria?.includes('Separador')?'🌿':p.categoria?.includes('Marco')?'🖼️':'💍'}</div>`;
+
+  const rows = [
+    ['Código / ID', p.codigo||'—'],
+    ['Categoría',   p.categoria||'—'],
+    ['Flores',      p.flores||'—'],
+    ['Dimensiones', p.dims||'—'],
+    ['Color',       p.color||'—'],
+    ['Stock',       p.stock||0],
+  ];
+
+  document.getElementById('det-body').innerHTML = `
+    ${imgHtml}
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div class="detail-price">${fmtPrice(p.precio)}</div>
+      <span class="status-badge ${badgeCls(p.status)}" style="font-size:12px;padding:5px 12px">${p.status}</span>
+    </div>
+    <div class="detail-grid">
+      ${rows.map(([l,v])=>`<div class="detail-item"><label>${l}</label><span>${v}</span></div>`).join('')}
+    </div>
+    ${p.notas?`<div style="background:var(--cream);border-radius:6px;padding:10px 12px;font-size:13px;color:var(--muted);line-height:1.5"><strong style="color:var(--ink);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Notas</strong>${p.notas}</div>`:''}`;
+
+  document.getElementById('det-edit-btn').onclick = () => openEdit(id);
+  document.getElementById('det-del-btn').onclick  = () => confirmDelete(id);
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detail-overlay').classList.remove('open');
+  detailId = null;
+}
+
+// ── DELETE ───────────────────────────────────────────────────────────────────
+function confirmDelete(id) {
+  const p = products.find(x=>x.id===id);
+  if (!p) return;
+  if (!confirm(`¿Eliminar "${p.nombre}" (${p.codigo})?\n\nEsta acción no se puede deshacer.`)) return;
+  products = products.filter(x=>x.id!==id);
+  save();
+  closeDetail();
+  renderCatalog();
+}
+
+// ── CLOSE ON OVERLAY CLICK ───────────────────────────────────────────────────
+document.getElementById('form-overlay').addEventListener('click', e => { if(e.target===e.currentTarget) closeForm(); });
+document.getElementById('detail-overlay').addEventListener('click', e => { if(e.target===e.currentTarget) closeDetail(); });
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+load();
+renderCatalog();
+</script>
+</body>
+</html>
